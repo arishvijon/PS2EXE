@@ -1,4 +1,40 @@
-// Win-PS2EXE v1.0.1.3
+//# Build Pause-Product.exe from Pause-Product.ps1
+# Run this builder in Windows PowerShell 5.1 as Administrator.
+
+$ErrorActionPreference = "Stop"
+
+$Source = "C:\Scripts\pause.ps1"
+$Output = "C:\Scripts\Pause-Product.exe"
+
+if (-not (Test-Path -LiteralPath $Source)) {
+    throw "Source script not found: $Source"
+}
+
+# Install the PS2EXE module if it is not already available.
+if (-not (Get-Module -ListAvailable -Name ps2exe)) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force
+    Install-Module -Name ps2exe -Scope AllUsers -Force -AllowClobber
+}
+
+Import-Module ps2exe -Force
+
+# Compile as a Windows GUI application, run in STA, and request elevation.
+Invoke-PS2EXE `
+    -inputFile $Source `
+    -outputFile $Output `
+    -noConsole `
+    -STA `
+    -requireAdmin `
+    -title "Pause Product" `
+    -description "Autodesk Licensing and Identity Manager maintenance"
+
+if (Test-Path -LiteralPath $Output) {
+    Write-Host "EXE created successfully: $Output" -ForegroundColor Green
+} else {
+    throw "EXE compilation did not create the expected output."
+}
+ Win-PS2EXE v1.0.1.3
 // Front end to Powershell-Script-to-EXE-Compiler PS2EXE.ps1: https://github.com/MScholtes/PS2EXE
 // Markus Scholtes, 2026
 //
@@ -26,7 +62,7 @@ using System.Reflection;
 [assembly:AssemblyConfiguration("")]
 [assembly:AssemblyCompany("MS")]
 [assembly:AssemblyProduct("Win-PS2EXE")]
-[assembly:AssemblyCopyright("© Markus Scholtes 2026")]
+[assembly:AssemblyCopyright("Â© Markus Scholtes 2026")]
 [assembly:AssemblyTrademark("")]
 [assembly:AssemblyCulture("")]
 [assembly:AssemblyVersion("1.0.1.3")]
